@@ -1,0 +1,26 @@
+"name","title","exceptionType","sqlStage","severity","rootCause","diagnosisAdvice","enabled","priority"
+"Bucket size is too large(>2G) after compress","数据倾斜","EXECUTION_ERROR","EXECUTION","HIGH","数据倾斜，单个task的shuffle数据量超过2G","1.调大reduce task的数量，将shuffle数据量打散
+2.skew join 处理
+3.业务侧找出倾斜key单独处理，通过增加随机业务前缀的方式打散","true","80"
+"Operation Exception: org.apache.hive.service.cli.HiveSQLException: EXECUTION FAILED: Task MAPRED-SPARK error SparkException: [Error 1] Topo check failed. Mapred tasks exceed 1000000000","编译检查未通过","LOGICAL_PLAN_ERROR","LOGICAL_PLAN","HIGH","任意两个Stage之间Map数量和Reduce数量乘积超过10亿","1临时解决方案，set mapred.reduce.tasks=577;调整reduce task 数量控制乘积在10亿以内
+2.临时解决方案，调整限制大小为100亿，可能会出现server gc
+3.开启读表时的automerge，减少task数","true","80"
+"file number exceed watermark, max:50000, current:50008","小文件超限","EXECUTION_ERROR","EXECUTION","HIGH","小文件数超50000限制","1.调整小文件数量限制，将--max_file_in_section=500000把这个加到 master的 flags里面
+2.排查文件合并任务是否正常进行","true","80"
+"De-Compress data failed.......because net.jpountz.lz4.LZ4Exception: Error decoding offset 193534 of input buffer","数据文件损坏","EXECUTION_ERROR","EXECUTION","HIGH","数据文件异常，在写入过程中，磁盘有异常，导致生成的数据文件异常","从上游进行数据恢复","true","80"
+"java.lang.Exception: Out of Memory Error: Out of memory, cannot allocate 262136l(large memory). Current: 34359896656l, Large Memory: 34359634520l","OOM","EXECUTION_ERROR","EXECUTION","HIGH","a left join b 会把b表的数据load 到内存，每个executor的内存峰值就是 b的shuffle write / (reduce数 每个executor配置的核数 压缩比)","set mapred.reduce.tasks调大task数，减少内存使用","true","80"
+"ava.lang.RuntimeException: Column 11 has value more than 65536","字符串超长","EXECUTION_ERROR","EXECUTION","HIGH","字段超过string长度限制","设置set argodb.insert.large.string.enabled=true;
+set argodb.max.large.string.size=50000000;调整string长度限制","true","80"
+"holodesk don't support optimizeRowkeyScanner when filter contains blob columns","优化器不兼容blob字段","EXECUTION_ERROR","EXECUTION","HIGH","默认开启rowkey scan优化后不支持使用lob字段作为过滤条件","sql中涉及holodesk表clob/blob字段的where过滤时设置set argodb.optimized.rowkey.scan.enabled=false","true","80"
+"Not support complex calculations to blob/clob table","写入blob/clob失败","EXECUTION_ERROR","EXECUTION","HIGH","blob字段写入检查开启","设置set holodesk.blob.check.operator=false;参数解决","true","80"
+"delta number in rowset over limit, rowset:1152922137199915008, max:50, current:83, section over limitation","delta文件超限","EXECUTION_ERROR","EXECUTION","HIGH","delta文件超出限制","排查文件合并任务是否正常进行","true","80"
+"Executor rowsetReader read failed, due to row set id : 1152921804079243264 not found","文件未找到","EXECUTION_ERROR","EXECUTION","HIGH","同一时间有major 和level0compact，marjorcompact 会生成新的文件，删除旧的文件，然后level0同时做的时候，旧的文件就读取不到了","产品问题，后续增加锁冲突解决，已于202511月patch修复","true","80"
+"Java.lang.RuntimeException: Not found blob key: [0, 49, 48, 48, 48, 48, 48, 54, 54, 124, 124, 49, 50, 0, -128, 0, 0, 12, 1]","数据文件损坏","EXECUTION_ERROR","EXECUTION","HIGH","数据文件异常，在写入过程中，磁盘有异常，导致生成的数据文件异常","从上游进行数据恢复","true","80"
+"nf shuffle  read fetch data failed","shuflle拉取数据超时","EXECUTION_ERROR","EXECUTION","HIGH","NF shuffle超时","","true","80"
+"huge bucket size 2156409174，exceed limit 2147483648","数据倾斜","EXECUTION_ERROR","EXECUTION","HIGH","数据倾斜，单桶文件太大超出限制","1.调大reduce task的数量，减少单桶文件数
+2.skew join 处理
+3.业务侧找出倾斜key单独处理，通过增加随机业务前缀的方式打散","true","80"
+"Holodesk performance RowKey table contains rowset with unknown compact level: 0","表含脏数据文件损坏","EXECUTION_ERROR","EXECUTION","HIGH","写入脏数据导致整表数据损坏","从上游进行数据恢复","true","80"
+"Requested array size exceeds VM limit","结果字段超出JVM限制","EXECUTION_ERROR","EXECUTION","HIGH","数据计算的最终结果有超长的字段内容，serialize 时，必须一次性把整条记录转为 Java 对象，受到 JVM 原生限制）的约束，任何一条记录如果太大，最终构建这些结构时都会 OOM 或 VM 限制失败","拆分超长结果的字段内容","true","80"
+"Can not load from ,check if it's RCFile format or you should change hive.max.expected.record.size to large size","文件格式异常","SYNTAX_ERROR","SEMANTIC_ANALYSIS","HIGH","加载文件未非RCFile格式","1.检查文件格式是否正常，为RCFile
+2.查看当前文件读取时是否写入完成","true","80"
